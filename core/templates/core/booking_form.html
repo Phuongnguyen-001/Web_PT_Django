@@ -1,0 +1,196 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<style>
+    body {
+        background-color: #f0f2f5; /* Màu nền xám nhẹ cho cả trang */
+    }
+
+    .booking-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 80vh; /* Căn giữa màn hình */
+        padding: 20px;
+    }
+
+    .booking-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1); /* Đổ bóng sâu */
+        overflow: hidden;
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        max-width: 1000px; /* Giới hạn chiều rộng */
+    }
+
+    /* CỘT TRÁI: THÔNG TIN PT */
+    .pt-info-side {
+        flex: 1;
+        min-width: 300px;
+        background: linear-gradient(135deg, #2c3e50 0%, #000000 100%); /* Nền tối sang trọng */
+        color: white;
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        position: relative;
+    }
+
+    .pt-avatar-large {
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 5px solid rgba(255,255,255,0.2); /* Viền mờ quanh ảnh */
+        margin-bottom: 20px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .pt-name-large {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #fff;
+    }
+
+    .pt-bio-short {
+        color: #bdc3c7;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    /* CỘT PHẢI: FORM ĐIỀN */
+    .form-side {
+        flex: 1.2; /* Rộng hơn bên trái xíu */
+        min-width: 300px;
+        padding: 50px;
+        background-color: #ffffff;
+    }
+
+    .form-title {
+        color: #2c3e50;
+        font-weight: 700;
+        margin-bottom: 30px;
+        font-size: 1.8rem;
+    }
+
+    /* Tùy chỉnh Input */
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #34495e;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .form-control {
+        height: 50px;
+        border-radius: 10px;
+        border: 2px solid #ecf0f1;
+        padding-left: 15px;
+        transition: all 0.3s;
+    }
+
+    .form-control:focus {
+        border-color: #11998e; /* Màu xanh khi bấm vào */
+        box-shadow: 0 0 0 3px rgba(17, 153, 142, 0.1);
+    }
+
+    /* Nút Xác nhận */
+    .btn-confirm {
+        width: 100%;
+        height: 55px;
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        border: none;
+        border-radius: 10px;
+        color: white;
+        font-size: 1.1rem;
+        font-weight: bold;
+        margin-top: 10px;
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+
+    .btn-confirm:hover {
+        transform: scale(1.02);
+        box-shadow: 0 5px 15px rgba(56, 239, 125, 0.4);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+        .booking-card {
+            flex-direction: column;
+        }
+        .pt-info-side {
+            padding: 30px 20px;
+        }
+        .form-side {
+            padding: 30px 20px;
+        }
+    }
+</style>
+
+<div class="booking-wrapper">
+    <div class="booking-card">
+        
+        <div class="pt-info-side">
+            {% if pt.avatar %}
+                <img src="{{ pt.avatar.url }}" alt="{{ pt.full_name }}" class="pt-avatar-large">
+            {% else %}
+                <img src="https://via.placeholder.com/180?text=PT" alt="Default" class="pt-avatar-large">
+            {% endif %}
+            
+            <h2 class="pt-name-large">{{ pt.full_name }}</h2>
+            <p class="pt-bio-short">{{ pt.bio|default:"Sẵn sàng đồng hành cùng bạn chinh phục mục tiêu." }}</p>
+            
+            <div style="margin-top: 20px;">
+                <span class="badge bg-success fs-6 px-3 py-2">Đang hoạt động</span>
+            </div>
+        </div>
+
+        <div class="form-side">
+            <h3 class="form-title">Thông tin đặt lịch</h3>
+            
+            <form method="post">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                <div class="form-group">
+                    <label class="form-label" for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+                    
+                    {{ field }}
+                    
+                    {% if field.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ field.errors|striptags }}
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+
+                <button type="submit" class="btn-confirm">
+                    XÁC NHẬN ĐẶT LỊCH
+                </button>
+            </form>
+
+            <div class="text-center mt-3">
+                <a href="{% url 'pt_list' %}" style="text-decoration: none; color: #7f8c8d;">
+                    <i class="bi bi-arrow-left"></i> Chọn PT khác
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

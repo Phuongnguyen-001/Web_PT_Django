@@ -1,0 +1,53 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 1000px;">
+    <h2 class="text-center mb-5 fw-bold text-white text-uppercase">Xác Nhận <span style="color: #ccff00;">Đơn Hàng</span></h2>
+
+    <div class="row g-5">
+        <div class="col-md-7">
+            <div class="p-4" style="background: #111; border: 1px solid #333; border-radius: 15px;">
+                <h4 class="text-white mb-4 border-bottom border-secondary pb-2">Thông tin giao hàng</h4>
+                <form method="post">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label text-secondary fw-bold">{{ field.label }}</label>
+                        <style> input.form-control { background: #222; border: 1px solid #444; color: white; height: 50px; } 
+                                input.form-control:focus { background: #222; color: white; border-color: #ccff00; box-shadow: none; } </style>
+                        {{ field }}
+                    </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn btn-light w-100 fw-bold py-3 mt-3 text-uppercase" style="background: #ccff00; border: none; border-radius: 50px;">
+                        Xác nhận đặt hàng
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="p-4" style="background: #1a1a1a; border-radius: 15px;">
+                <h4 class="text-white mb-4">Đơn hàng của bạn</h4>
+                
+                {% for item in cart_items %}
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom border-secondary">
+                    <div class="d-flex align-items-center">
+                        <img src="{{ item.product.image.url }}" style="width: 50px; height: 50px; object-fit: contain; background: white; border-radius: 5px;" class="me-3">
+                        <div>
+                            <h6 class="text-white m-0">{{ item.product.name }}</h6>
+                            <small class="text-secondary">x {{ item.qty }}</small>
+                        </div>
+                    </div>
+                    <span class="text-white fw-bold">{{ item.total}} đ</span> </div>
+                {% endfor %}
+
+                <div class="d-flex justify-content-between mt-3">
+                    <h4 class="text-white">Tổng cộng</h4>
+                    <h3 style="color: #ccff00;">{{ total_price }} đ</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

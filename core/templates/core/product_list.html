@@ -1,0 +1,223 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<style>
+    body { background-color: #000000; color: white; }
+
+    /* Banner Shop */
+    .shop-hero {
+        background: linear-gradient(to right, #000000, transparent), url('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?ixlib=rb-4.0.3');
+        background-size: cover;
+        background-position: center;
+        padding: 80px 0;
+        border-bottom: 2px solid #222;
+        margin-bottom: 50px;
+    }
+
+    .shop-title { font-size: 3.5rem; font-weight: 900; text-transform: uppercase; color: white; }
+    .text-highlight { color: #ccff00; }
+
+    /* Card Sản phẩm Dark */
+    .pro-card-dark {
+        background-color: #111;
+        border: 1px solid #222;
+        border-radius: 10px;
+        overflow: hidden;
+        transition: 0.3s;
+        position: relative;
+    }
+
+    .pro-card-dark:hover {
+        border-color: #ccff00;
+        transform: translateY(-5px);
+    }
+
+    .pro-img-box {
+        background-color: #1a1a1a; /* Nền xám nhẹ cho ảnh PNG nổi lên */
+        padding: 20px;
+        height: 250px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .pro-img {
+        max-width: 90%;
+        max-height: 90%;
+        object-fit: contain;
+        transition: 0.3s;
+    }
+
+    .pro-card-dark:hover .pro-img { transform: scale(1.1); }
+
+    .pro-info { padding: 20px; text-align: center; }
+
+    .pro-name {
+        color: white;
+        font-weight: 700;
+        font-size: 1.1rem;
+        text-decoration: none;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    .pro-price {
+        color: #ccff00; /* Giá màu Neon */
+        font-weight: 800;
+        font-size: 1.2rem;
+    }
+
+    /* Nút thêm giỏ hàng (chỉ hiện khi hover) */
+    .btn-add-neon {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #ccff00;
+        color: black;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: 0.3s;
+        font-size: 1.2rem;
+        text-decoration: none;
+    }
+
+    .pro-card-dark:hover .btn-add-neon { opacity: 1; }
+
+    /* Nút Giỏ hàng trôi nổi */
+    .float-cart {
+        position: fixed; bottom: 30px; right: 30px;
+        background: #ccff00; color: black;
+        width: 60px; height: 60px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.5rem; z-index: 1000;
+        box-shadow: 0 0 20px rgba(204, 255, 0, 0.4);
+    }
+</style>
+
+
+<style>
+    /* CSS riêng cho thanh search để đẹp và ngầu */
+    .search-bar-container {
+        background-color: #1a1a1a;
+        padding: 20px;
+        border-radius: 15px;
+        border: 1px solid #333;
+        margin-bottom: 30px;
+    }
+
+    .custom-input {
+        background-color: #000 !important; /* Nền đen */
+        border: 1px solid #444;
+        color: white !important; /* Chữ trắng */
+        height: 50px;
+        border-radius: 8px !important;
+    }
+
+    .custom-input:focus {
+        border-color: #ccff00; /* Viền neon khi bấm vào */
+        box-shadow: 0 0 10px rgba(204, 255, 0, 0.2);
+    }
+
+    .btn-search-neon {
+        background-color: #ccff00;
+        color: black;
+        font-weight: 800;
+        text-transform: uppercase;
+        border: none;
+        height: 50px;
+        padding: 0 30px;
+        border-radius: 8px;
+        transition: 0.3s;
+        white-space: nowrap; /* Giữ chữ không bị xuống dòng */
+    }
+
+    .btn-search-neon:hover {
+        background-color: white;
+        transform: translateY(-2px);
+    }
+
+    /* Chỉnh placeholder màu xám cho dễ nhìn */
+    .custom-input::placeholder {
+        color: #888;
+    }
+</style>
+
+<div class="container">
+    <div class="search-bar-container">
+        <form method="get" action="" class="row g-3 align-items-center">
+            
+            <div class="col-md-7 col-12">
+                <label class="text-secondary small fw-bold mb-1">Từ khóa tìm kiếm:</label>
+                <input type="text" name="q" class="form-control custom-input" 
+                       placeholder="Nhập tên sản phẩm (Ví dụ: Whey, Vitamin...)" 
+                       value="{{ query|default:'' }}">
+            </div>
+
+            <div class="col-md-3 col-6">
+                <label class="text-secondary small fw-bold mb-1">Sắp xếp theo:</label>
+                <select name="sort" class="form-select custom-input" onchange="this.form.submit()">
+                    <option value="">-- Mặc định --</option>
+                    <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>
+                        Giá: Thấp đến Cao
+                    </option>
+                    <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>
+                        Giá: Cao đến Thấp
+                    </option>
+                </select>
+            </div>
+
+            <div class="col-md-2 col-6 d-grid">
+                <label class="d-none d-md-block mb-1">&nbsp;</label> <button class="btn btn-search-neon" type="submit">
+                    Tìm kiếm
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div class="shop-hero">
+    <div class="container">
+        <h1 class="shop-title">PT <span class="text-highlight">STORE</span></h1>
+        <p class="lead text-light">Dinh dưỡng đỉnh cao - Kiến tạo vóc dáng</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        {% for product in products %}
+        <div class="col-6 col-md-3">
+            <div class="pro-card-dark">
+                <div class="pro-img-box">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="pro-img">
+                    {% else %}
+                        <img src="https://via.placeholder.com/300" class="pro-img">
+                    {% endif %}
+                    
+                    <a href="{% url 'add_to_cart' product.id %}" class="btn-add-neon" title="Thêm vào giỏ">
+                        <i class="bi bi-plus-lg"></i>
+                    </a>
+                </div>
+
+                <div class="pro-info">
+                    <a href="#" class="pro-name">{{ product.name }}</a>
+                    <div class="pro-price">{{ product.formatted_price }} đ</div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<a href="{% url 'cart_detail' %}" class="float-cart">
+    <i class="bi bi-bag-fill"></i>
+</a>
+
+{% endblock %}

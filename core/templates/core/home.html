@@ -1,0 +1,893 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+    /* --- 1. CẤU HÌNH CHUNG (DARK THEME) --- */
+    body {
+        background-color: #000000; /* Nền đen tuyền */
+        color: #ffffff;
+        font-family: 'Montserrat', sans-serif;
+    }
+
+    /* Màu nhấn chủ đạo (Xanh Neon giống Kanbox) */
+    :root {
+        --neon-color: #ccff00;
+        --dark-grey: #111111;
+    }
+
+    .text-neon { color: var(--neon-color) !important; }
+    .bg-neon { background-color: var(--neon-color) !important; color: black; }
+
+    /* --- 2. HERO SECTION (BANNER KHỔNG LỒ) --- */
+    .hero-section {
+        position: relative;
+        height: 100vh; /* Full màn hình */
+        margin-top: -85px; /* Đẩy lên đè menu */
+        background: url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+        display: flex;
+        align-items: center;
+        justify-content: center; /* Căn giữa */
+    }
+
+    /* Lớp phủ màu đen để chữ nổi bật */
+    .hero-overlay {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 1;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        max-width: 800px;
+        padding: 20px;
+    }
+
+    .hero-title {
+        font-size: 5rem; /* Chữ cực to */
+        font-weight: 900;
+        text-transform: uppercase;
+        line-height: 1;
+        margin-bottom: 20px;
+        text-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+
+    .hero-subtitle {
+        font-size: 1.5rem;
+        font-weight: 400;
+        margin-bottom: 40px;
+        color: #dcdcdc;
+    }
+
+    /* Nút bấm Hero */
+    .btn-hero {
+        padding: 15px 50px;
+        font-size: 1.2rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        border: 2px solid var(--neon-color);
+        background: var(--neon-color);
+        color: black;
+        border-radius: 50px;
+        transition: 0.3s ease;
+        margin: 10px;
+        display: inline-block;
+        text-decoration: none;
+    }
+
+    .btn-hero:hover {
+        background: transparent;
+        color: var(--neon-color);
+        transform: translateY(-5px);
+        box-shadow: 0 0 20px rgba(204, 255, 0, 0.4);
+    }
+
+    .btn-hero-outline {
+        background: transparent;
+        color: white;
+        border: 2px solid white;
+    }
+
+    .btn-hero-outline:hover {
+        background: white;
+        color: black;
+        border-color: white;
+    }
+
+    /* --- 3. SECTION HEADER (TIÊU ĐỀ CÁC PHẦN) --- */
+    .section-spacing { padding: 100px 0; }
+    
+    .section-title-box {
+        text-align: center;
+        margin-bottom: 60px;
+    }
+    
+    .section-subtitle {
+        color: var(--neon-color);
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 10px;
+    }
+
+    .section-title {
+        font-size: 3rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        color: white;
+    }
+
+    /* --- 4. TRAINER CARD (CARD PT MỚI) --- */
+    .pt-card-modern {
+        position: relative;
+        height: 450px; /* Card cao */
+        border-radius: 0; /* Card vuông vức mạnh mẽ */
+        overflow: hidden;
+        transition: 0.4s ease;
+        cursor: pointer;
+        background: var(--dark-grey);
+    }
+
+    .pt-card-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: 0.5s ease;
+        filter: grayscale(30%); /* Hơi xám để ngầu */
+    }
+
+    .pt-card-modern:hover .pt-card-img {
+        transform: scale(1.1);
+        filter: grayscale(0%); /* Có màu lại khi hover */
+    }
+
+    .pt-card-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: linear-gradient(to top, #000000 10%, transparent);
+        padding: 30px 20px;
+        transform: translateY(50px); /* Giấu bớt nội dung */
+        transition: 0.4s ease;
+    }
+
+    .pt-card-modern:hover .pt-card-overlay {
+        transform: translateY(0); /* Trồi lên khi hover */
+    }
+
+    .pt-card-name {
+        font-size: 1.8rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: white;
+        margin: 0;
+    }
+
+    .pt-card-role {
+        color: var(--neon-color);
+        font-weight: 700;
+        display: block;
+        margin-bottom: 15px;
+    }
+
+    .btn-book-mini {
+        background: white;
+        color: black;
+        padding: 8px 20px;
+        border-radius: 30px;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        text-decoration: none;
+        opacity: 0;
+        transition: 0.4s ease;
+    }
+
+    .pt-card-modern:hover .btn-book-mini {
+        opacity: 1;
+    }
+
+    /* --- 5. SERVICE ICONS --- */
+    .service-box {
+        background: var(--dark-grey);
+        padding: 40px;
+        border: 1px solid #333;
+        transition: 0.3s;
+    }
+    .service-box:hover {
+        border-color: var(--neon-color);
+        transform: translateY(-10px);
+    }
+    .service-icon {
+        font-size: 3rem;
+        color: var(--neon-color);
+        margin-bottom: 20px;
+    }
+    .service-title { font-weight: 800; text-transform: uppercase; margin-bottom: 15px; }
+    .service-desc { color: #aaa; font-size: 0.9rem; line-height: 1.6; }
+
+</style>
+
+<div class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <h1 class="hero-title">WORK HARD <br> <span class="text-neon">DREAM BIG</span></h1>
+        <p class="hero-subtitle">Chương trình tập luyện chuẩn quốc tế dành riêng cho bạn</p>
+        
+        <div>
+            <a href="{% url 'pt_list' %}" class="btn-hero">Tìm PT Ngay</a>
+            <a href="{% url 'ai_chat' %}" class="btn-hero btn-hero-outline">CHAT AI</a>
+        </div>
+    </div>
+</div>
+
+<section class="section-spacing">
+    <div class="container">
+<div class="text-center mb-5">
+    </span>
+
+    <h2 style="font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 3.5rem; text-transform: uppercase; color: white; line-height: 1.1;">
+        NÂNG TẦM <span style="color: #ccff00; text-shadow: 0 0 20px rgba(204, 255, 0, 0.3);">TRẢI NGHIỆM</span>
+    </h2>
+    
+    <div style="width: 80px; height: 5px; background-color: #ccff00; margin: 20px auto; border-radius: 10px;"></div>
+</div>
+
+        <div class="row g-4">
+            
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="feature-bg" alt="Gym Equipment">
+                    
+                    <div class="feature-content">
+                        <div class="feature-icon">
+                            <i class="bi bi-lightning-charge-fill"></i>
+                        </div>
+                        <h3 class="feature-title">Thiết Bị Đỉnh Cao</h3>
+                        <p class="feature-desc">
+                            Hệ thống máy tập Technogym nhập khẩu 100% từ Ý. Công nghệ biomechanics giúp tác động chính xác từng nhóm cơ.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="feature-bg" alt="Personal Trainer">
+                    
+                    <div class="feature-content">
+                        <div class="feature-icon">
+                            <i class="bi bi-person-badge-fill"></i>
+                        </div>
+                        <h3 class="feature-title">PT Chuyên Nghiệp</h3>
+                        <p class="feature-desc">
+                            Đội ngũ HLV chứng chỉ quốc tế NASM. Cam kết đồng hành và chịu trách nhiệm về kết quả tập luyện của bạn.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="feature-bg" alt="Nutrition">
+                    
+                    <div class="feature-content">
+                        <div class="feature-icon">
+                            <i class="bi bi-cup-hot-fill"></i>
+                        </div>
+                        <h3 class="feature-title">Dinh Dưỡng 1:1</h3>
+                        <p class="feature-desc">
+                            Thiết kế thực đơn riêng biệt. Cung cấp thực phẩm bổ sung chính hãng giúp tối ưu hóa quá trình tăng cơ giảm mỡ.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<style>
+    .feature-card {
+        position: relative;
+        height: 400px; /* Chiều cao cố định */
+        border-radius: 0; /* Vuông vức mạnh mẽ */
+        overflow: hidden;
+        border: 1px solid #333;
+        transition: all 0.4s ease;
+        group: feature;
+    }
+
+    /* Ảnh nền */
+    .feature-bg {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* Lớp phủ tối màu (Gradient) để chữ dễ đọc */
+    .feature-content {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(to top, rgba(0,0,0,0.95) 10%, rgba(0,0,0,0.3) 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end; /* Đẩy nội dung xuống dưới */
+        padding: 30px;
+        transition: 0.4s;
+    }
+
+    /* Icon Neon */
+    .feature-icon {
+        font-size: 3rem;
+        color: #ccff00;
+        margin-bottom: 15px;
+        transform: translateY(0);
+        transition: 0.4s;
+    }
+
+    .feature-title {
+        font-weight: 900;
+        text-transform: uppercase;
+        color: white;
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+        position: relative;
+    }
+
+    /* Gạch chân nhỏ dưới tiêu đề */
+    .feature-title::after {
+        content: '';
+        display: block;
+        width: 40px;
+        height: 3px;
+        background: #ccff00;
+        margin-top: 10px;
+        transition: 0.4s;
+    }
+
+    .feature-desc {
+        color: #ccc;
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-top: 10px;
+        opacity: 0.8;
+        transform: translateY(20px); /* Dịch xuống một chút */
+        transition: 0.4s;
+    }
+
+    /* --- HIỆU ỨNG HOVER --- */
+    .feature-card:hover {
+        border-color: #ccff00; /* Viền sáng lên */
+        transform: translateY(-5px);
+    }
+
+    .feature-card:hover .feature-bg {
+        transform: scale(1.1); /* Ảnh phóng to */
+    }
+
+    .feature-card:hover .feature-content {
+        background: linear-gradient(to top, rgba(0,0,0,1) 20%, rgba(0,0,0,0.4) 100%); /* Tối hơn chút để nổi bật chữ */
+    }
+
+    .feature-card:hover .feature-title::after {
+        width: 80px; /* Gạch chân dài ra */
+    }
+
+    .feature-card:hover .feature-desc {
+        opacity: 1;
+        transform: translateY(0); /* Chữ trồi lên */
+        color: white;
+    }
+</style>
+<section id="classes" class="section-spacing" style="background-color: #000; overflow: hidden;">
+    <div class="container-fluid px-4"> <div class="text-center mb-5">
+            <h2 class="hero-title" style="font-size: 3.5rem; line-height: 1.2;">
+                START TRAINING <br> <span style="color: white;">WITH US</span>
+            </h2>
+        </div>
+
+        <div class="training-container">
+            
+            <div class="training-card" style="background-image: url('https://images.unsplash.com/photo-1518310383802-640c2de311b2?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');">
+                <div class="card-content">
+                    <h3 class="card-title">AEROBIC</h3>
+                    <div class="card-desc">
+                        <p>Đốt cháy calo hiệu quả với các bài tập nhịp điệu sôi động.</p>
+                        <a href="{% url 'pt_list' %}" class="btn-learn">Tìm PT Ngay</a>
+                    </div>
+                </div>
+                <div class="overlay"></div>
+            </div>
+
+            <div class="training-card" style="background-image: url('https://images.unsplash.com/photo-1639496908117-6633c4aa9592?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');">
+                <div class="card-content">
+                    <h3 class="card-title">BODY BUILDING</h3>
+                    <div class="card-desc">
+                        <p>Xây dựng cơ bắp vạm vỡ, kiến tạo đường nét cơ thể hoàn hảo.</p>
+                        <a href="{% url 'pt_list' %}" class="btn-learn">Tìm PT Ngay</a>
+                    </div>
+                </div>
+                <div class="overlay"></div>
+            </div>
+
+            <div class="training-card" style="background-image: url('https://images.unsplash.com/photo-1599901860904-17e6ed7083a0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
+                <div class="card-content">
+                    <h3 class="card-title">YOGA</h3>
+                    <div class="card-desc">
+                        <p>Cân bằng thân tâm, tăng độ dẻo dai và sự tập trung.</p>
+                        <a href="{% url 'pt_list' %}" class="btn-learn">Tìm PT Ngay</a>
+                    </div>
+                </div>
+                <div class="overlay"></div>
+            </div>
+
+            <div class="training-card" style="background-image: url('https://plus.unsplash.com/premium_photo-1664908439956-eeb2cd521f74?q=80&w=1171&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');">
+                <div class="card-content">
+                    <h3 class="card-title">CYCLING</h3>
+                    <div class="card-desc">
+                        <p>Đạp xe địa hình trong nhà, tăng cường sức bền tim mạch.</p>
+                        <a href="{% url 'pt_list' %}" class="btn-learn">Tìm PT Ngay</a>
+                    </div>
+                </div>
+                <div class="overlay"></div>
+            </div>
+
+             <div class="training-card" style="background-image: url('https://images.unsplash.com/photo-1711006366881-5076ba350008?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');">
+                <div class="card-content">
+                    <h3 class="card-title">FITNESS</h3>
+                    <div class="card-desc">
+                        <p>Giữ dáng thon gọn, săn chắc và nâng cao sức khỏe toàn diện.</p>
+                        <a href="{% url 'pt_list' %}" class="btn-learn">Tìm PT Ngay</a>
+                    </div>
+                </div>
+                <div class="overlay"></div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<style>
+    .training-container {
+        display: flex;
+        width: 100%;
+        height: 500px; /* Chiều cao của khung */
+        gap: 10px;
+    }
+
+    .training-card {
+        position: relative;
+        flex: 1; /* Mặc định các thẻ bằng nhau */
+        background-size: cover;
+        background-position: center;
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.5s cubic-bezier(0.25, 0.4, 0.45, 1.4); /* Hiệu ứng nảy nhẹ */
+        cursor: pointer;
+        display: flex;
+        align-items: flex-end; /* Đẩy chữ xuống đáy */
+    }
+
+    /* HIỆU ỨNG QUAN TRỌNG NHẤT: HOVER */
+    .training-card:hover {
+        flex: 3; /* Khi hover, thẻ này chiếm gấp 3 lần thẻ khác */
+    }
+
+    /* Lớp phủ tối màu */
+    .overlay {
+        position: absolute;
+        top: 0; left: 0; bottom: 0; right: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+        opacity: 0.6;
+        transition: 0.3s;
+    }
+    
+    .training-card:hover .overlay {
+        opacity: 0.3; /* Sáng hơn khi hover */
+    }
+
+    /* Nội dung bên trong */
+    .card-content {
+        position: relative;
+        z-index: 2;
+        padding: 30px;
+        width: 100%;
+        transition: 0.3s;
+    }
+
+    .card-title {
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: white;
+        text-transform: uppercase;
+        margin: 0;
+        transform-origin: left;
+        white-space: nowrap; /* Không xuống dòng */
+    }
+    
+    /* Mô tả và nút (Mặc định ẩn) */
+    .card-desc {
+        height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: all 0.5s ease;
+        transform: translateY(20px);
+    }
+
+    /* Khi hover thì hiện mô tả lên */
+    .training-card:hover .card-desc {
+        height: auto;
+        opacity: 1;
+        margin-top: 15px;
+        transform: translateY(0);
+    }
+    
+    .card-desc p {
+        color: #dcdcdc;
+        font-size: 0.95rem;
+        margin-bottom: 15px;
+    }
+
+    .btn-learn {
+        padding: 10px 25px;
+        background: #ccff00;
+        color: black;
+        font-weight: 800;
+        text-decoration: none;
+        border-radius: 30px;
+        display: inline-block;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+    }
+    .btn-learn:hover {
+        background: white;
+        color: black;
+    }
+
+    /* CSS CHO ĐIỆN THOẠI (Mobile) */
+    @media (max-width: 768px) {
+        .training-container {
+            flex-direction: column; /* Chuyển sang xếp dọc */
+            height: auto;
+        }
+        .training-card {
+            height: 250px; /* Chiều cao cố định mỗi thẻ */
+            margin-bottom: 10px;
+        }
+        .training-card:hover {
+            flex: none; /* Tắt hiệu ứng co giãn trên mobile cho đỡ lag */
+        }
+        .card-desc {
+            height: auto; /* Luôn hiện mô tả trên mobile */
+            opacity: 1;
+            transform: none;
+            margin-top: 10px;
+        }
+    }
+</style>
+
+        <div class="text-center mt-5">
+            <a href="{% url 'pt_list' %}" style="color: white; text-decoration: none; border-bottom: 2px solid var(--neon-color); padding-bottom: 5px; font-weight: bold; font-size: 1.1rem;">
+                XEM TẤT CẢ HUẤN LUYỆN VIÊN
+            </a>
+        </div>
+    </div>
+</section>
+<section class="section-spacing" style="background-color: #050505;">
+    <div class="container">
+        <div class="section-title-box">
+            <span class="section-subtitle">Dinh dưỡng thể hình</span>
+            <h2 class="section-title">Sản Phẩm <span class="text-neon">Hot Nhất</span></h2>
+        </div>
+
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-md-3 col-6">
+                <div class="card h-100 bg-transparent border-0">
+                    <div style="background: #151515; padding: 20px; border-radius: 0; position: relative; overflow: hidden; border: 1px solid #222; transition: 0.3s;" 
+                         class="hover-neon-border">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" style="width: 100%; height: 200px; object-fit: contain; transition: 0.3s;" class="product-hover-img">
+                        {% else %}
+                            <img src="https://via.placeholder.com/200" style="width: 100%; height: 200px; object-fit: contain;">
+                        {% endif %}
+                        
+                        <span style="position: absolute; top: 10px; left: 10px; background: #ccff00; color: black; font-size: 0.7rem; padding: 4px 10px; font-weight: 900; text-transform: uppercase;">Best Seller</span>
+                        
+                        <a href="{% url 'add_to_cart' product.id %}" 
+                           style="position: absolute; bottom: 10px; right: 10px; background: white; color: black; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none;">
+                            <i class="bi bi-cart-plus-fill"></i>
+                        </a>
+                    </div>
+                    
+                    <div class="card-body text-center px-0">
+                        <h5 class="fw-bold text-white mt-2" style="font-size: 1.1rem;">{{ product.name }}</h5>
+                        <div class="text-neon fw-bold fs-5">{{ product.formatted_price }} đ</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-5">
+            <a href="{% url 'product_list' %}" class="btn-hero btn-hero-outline">Vào Cửa Hàng Ngay</a>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* Hiệu ứng hover riêng cho Product */
+    .hover-neon-border:hover {
+        border-color: #ccff00 !important;
+        transform: translateY(-5px);
+    }
+    .hover-neon-border:hover .product-hover-img {
+        transform: scale(1.1);
+    }
+</style>
+<section style="background: url('https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') fixed center/cover; padding: 120px 0; position: relative;">
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7);"></div>
+    <div class="container position-relative text-center">
+        <h2 style="font-size: 3.5rem; font-weight: 900; text-transform: uppercase;">Tham Gia Ngay Hôm Nay</h2>
+        <p style="font-size: 1.5rem; margin-bottom: 30px;">Nhận ngay ưu đãi <span class="text-neon">giảm 30%</span> cho gói tập đầu tiên</p>
+        <a href="{% url 'register' %}" class="btn-hero">Đăng Ký Hội Viên</a>
+    </div>
+</section>
+<section style="background: #000; padding: 80px 0; border-top: 1px solid #222; border-bottom: 1px solid #222;">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 col-6 mb-4 mb-md-0">
+                <h2 class="text-neon fw-black display-3 fw-bolder">05+</h2>
+                <p class="text-secondary text-uppercase fw-bold letter-spacing-1">Năm kinh nghiệm</p>
+            </div>
+            <div class="col-md-3 col-6 mb-4 mb-md-0">
+                <h2 class="text-neon fw-black display-3 fw-bolder">50+</h2>
+                <p class="text-secondary text-uppercase fw-bold letter-spacing-1">Huấn Luyện Viên</p>
+            </div>
+            <div class="col-md-3 col-6">
+                <h2 class="text-neon fw-black display-3 fw-bolder">1K+</h2>
+                <p class="text-secondary text-uppercase fw-bold letter-spacing-1">Hội viên tin tưởng</p>
+            </div>
+            <div class="col-md-3 col-6">
+                <h2 class="text-neon fw-black display-3 fw-bolder">24/7</h2>
+                <p class="text-secondary text-uppercase fw-bold letter-spacing-1">Hỗ trợ tập luyện</p>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="testimonial-section">
+    <div class="container h-100">
+        <div class="row h-100 align-items-center justify-content-end">
+            
+            <div class="col-md-6 col-lg-5">
+                <div class="testimonial-card">
+                    <h2 class="text-white mb-4" style="font-weight: 900; text-transform: uppercase;">
+                        Hội Viên <span style="color: #ccff00;">Nói Gì?</span>
+                    </h2>
+
+                    <div id="testimonialCarousel" class="carousel slide" data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                            
+                            <div class="carousel-item active">
+                                <p class="testimonial-text">
+                                    "Một huấn luyện viên giỏi đảm bảo rằng bạn có động lực đúng đắn trước khi nhận khách hàng. Tôi đã giảm 10kg chỉ sau 3 tháng tập luyện cùng đội ngũ PT chuyên nghiệp tại đây."
+                                </p>
+                                <div class="testimonial-user">
+                                    <img src="https://ui-avatars.com/api/?name=Jonathan+Smith&background=ccff00&color=000" class="user-avatar">
+                                    <div>
+                                        <h5 class="user-name">Jonathan Smith</h5>
+                                        <span class="user-role">Vận động viên</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="carousel-item">
+                                <p class="testimonial-text">
+                                    "Không gian phòng tập tuyệt vời, thiết bị hiện đại chuẩn Châu Âu. Quan trọng nhất là không khí tập luyện ở đây rất 'sung', giúp tôi luôn giữ vững kỷ luật mỗi ngày."
+                                </p>
+                                <div class="testimonial-user">
+                                    <img src="https://ui-avatars.com/api/?name=Minh+Thu&background=fff&color=000" class="user-avatar">
+                                    <div>
+                                        <h5 class="user-name">Minh Thư</h5>
+                                        <span class="user-role">Hội viên Yoga</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="carousel-item">
+                                <p class="testimonial-text">
+                                    "Sản phẩm thực phẩm bổ sung ở Shop rất chất lượng và giá tốt. Dịch vụ giao hàng nhanh. Tôi hoàn toàn hài lòng với trải nghiệm tại WEBPT."
+                                </p>
+                                <div class="testimonial-user">
+                                    <img src="https://ui-avatars.com/api/?name=Hoang+Nam&background=ccff00&color=000" class="user-avatar">
+                                    <div>
+                                        <h5 class="user-name">Hoàng Nam</h5>
+                                        <span class="user-role">Hội viên VIP</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="carousel-nav mt-4">
+                            <button class="btn-nav-prev" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="prev">
+                                <i class="bi bi-arrow-left"></i>
+                            </button>
+                            <button class="btn-nav-next" type="button" data-bs-target="#testimonialCarousel" data-bs-slide="next">
+                                <i class="bi bi-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .testimonial-section {
+        position: relative;
+        height: 600px; /* Chiều cao cố định */
+        /* Ảnh nền Gym Tím/Xanh nghệ thuật như mẫu */
+        background: url('https://images.unsplash.com/photo-1734668486762-c19604d478cd?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') no-repeat center center/cover;
+        background-attachment: fixed; /* Hiệu ứng Parallax khi cuộn */
+    }
+
+    /* Lớp phủ màu tím than mờ ảo */
+    .testimonial-section::before {
+        content: '';
+        position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+        background: linear-gradient(135deg, rgba(20, 0, 50, 0.8), rgba(0, 0, 0, 0.4));
+    }
+
+    .testimonial-card {
+        position: relative;
+        background: rgba(15, 15, 15, 0.85); /* Màu đen trong suốt */
+        backdrop-filter: blur(10px); /* Hiệu ứng kính mờ (Glassmorphism) */
+        padding: 50px;
+        border-radius: 20px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .testimonial-text {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        color: #dcdcdc;
+        margin-bottom: 30px;
+        font-style: italic;
+    }
+
+    .testimonial-user {
+        display: flex;
+        align-items: center;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 20px;
+    }
+
+    .user-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        margin-right: 15px;
+        border: 2px solid #ccff00;
+    }
+
+    .user-name {
+        margin: 0;
+        font-weight: 800;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        color: white;
+    }
+
+    .user-role {
+        font-size: 0.8rem;
+        color: #ccff00; /* Màu Neon */
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    /* Nút điều hướng nhỏ */
+    .carousel-nav {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-nav-prev, .btn-nav-next {
+        background: transparent;
+        border: 1px solid rgba(255,255,255,0.3);
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        transition: 0.3s;
+    }
+
+    .btn-nav-prev:hover, .btn-nav-next:hover {
+        background: #ccff00;
+        color: black;
+        border-color: #ccff00;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+        .testimonial-section { height: auto; padding: 60px 0; }
+        .testimonial-card { margin: 0 15px; padding: 30px; }
+    }
+</style>
+</section>
+<section class="section-spacing pb-0">
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <div class="col-md-3 col-6">
+                <div class="gallery-item">
+                    <img src="https://plus.unsplash.com/premium_photo-1663036230162-750bd9e63817?q=80&w=1172&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Gym 1">
+                    <div class="gallery-overlay"><i class="bi bi-instagram fs-2"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Gym 2">
+                    <div class="gallery-overlay"><i class="bi bi-instagram fs-2"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="gallery-item">
+                    <img src="https://plus.unsplash.com/premium_photo-1667516670875-716f671a2e6e?q=80&w=1169&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" alt="Gym 3">
+                    <div class="gallery-overlay"><i class="bi bi-instagram fs-2"></i></div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1593079831268-3381b0db4a77?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Gym 4">
+                    <div class="gallery-overlay"><i class="bi bi-instagram fs-2"></i></div>
+                </div>
+            </div>
+        </div>
+        <div style="background: #ccff00; padding: 15px 0; overflow: hidden; white-space: nowrap;">
+            <h2 style="color: black; font-weight: 900; text-transform: uppercase; margin: 0; animation: slideText 20s linear infinite;">
+                NO PAIN NO GAIN • TRAIN HARD • EAT CLEAN • SLEEP WELL • REPEAT • WEBPT GYM & FITNESS • 
+                NO PAIN NO GAIN • TRAIN HARD • EAT CLEAN • SLEEP WELL • REPEAT • WEBPT GYM & FITNESS •
+            </h2>
+        </div>
+    </div>
+</section>
+
+<style>
+    .gallery-item {
+        position: relative; height: 300px; overflow: hidden;
+    }
+    .gallery-item img {
+        width: 100%; height: 100%; object-fit: cover; transition: 0.5s; filter: grayscale(50%);
+    }
+    .gallery-overlay {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(204, 255, 0, 0.8); /* Màu Neon mờ */
+        display: flex; align-items: center; justify-content: center;
+        opacity: 0; transition: 0.3s; color: black;
+    }
+    .gallery-item:hover img { filter: grayscale(0%); transform: scale(1.1); }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+    /* Hiệu ứng chữ chạy */
+    @keyframes slideText {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-50%); }
+    }
+</style>
+{% endblock %}

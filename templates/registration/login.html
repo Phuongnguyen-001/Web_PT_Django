@@ -1,0 +1,102 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<style>
+    /* Loại bỏ container mặc định của base.html để full màn hình */
+    .login-section {
+        min-height: 100vh;
+        margin-top: -100px; /* Kéo lên đè menu */
+        display: flex;
+        align-items: stretch;
+    }
+
+    /* CỘT TRÁI: ẢNH ĐỘNG LỰC */
+    .login-image {
+        flex: 1.5; /* Chiếm 60% màn hình */
+        background: url('https://images.unsplash.com/photo-1549476464-37392f717541?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+        position: relative;
+        display: flex;
+        align-items: flex-end; /* Chữ nằm dưới */
+        padding: 60px;
+    }
+    
+    .login-overlay {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        background: linear-gradient(to right, rgba(0,0,0,0.3), rgba(0,0,0,0.8));
+    }
+
+    .login-quote {
+        position: relative; z-index: 2; color: white;
+    }
+    .login-quote h1 { font-weight: 900; font-size: 3.5rem; text-transform: uppercase; line-height: 1.1; }
+    .login-quote span { color: #ccff00; }
+
+    /* CỘT PHẢI: FORM */
+    .login-form-wrapper {
+        flex: 1; /* Chiếm 40% màn hình */
+        background-color: #0a0a0a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+        border-left: 1px solid #222;
+    }
+
+    .auth-card { width: 100%; max-width: 400px; }
+    
+    /* Input Style */
+    .form-control {
+        background: #1a1a1a; border: 1px solid #333; color: white; height: 55px;
+    }
+    .form-control:focus { background: #1a1a1a; border-color: #ccff00; color: white; box-shadow: none; }
+    
+    .btn-neon {
+        width: 100%; height: 55px; background: #ccff00; color: black;
+        font-weight: 800; text-transform: uppercase; border: none; margin-top: 20px;
+    }
+    .btn-neon:hover { background: white; transform: translateY(-2px); }
+
+    /* Mobile responsive */
+    @media (max-width: 768px) {
+        .login-image { display: none; } /* Ẩn ảnh trên mobile */
+        .login-section { margin-top: 0; }
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="login-section">
+        
+        <div class="login-image">
+            <div class="login-overlay"></div>
+            <div class="login-quote">
+                <h1>Welcome <br> Back <span style="font-size: 4rem;">.</span></h1>
+                <p class="lead text-light mt-3">Tiếp tục hành trình chinh phục bản thân.</p>
+            </div>
+        </div>
+
+        <div class="login-form-wrapper">
+            <div class="auth-card">
+                <h2 class="text-white fw-bold mb-4">Đăng Nhập</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="text-secondary fw-bold mb-2">Username</label>
+                        <input type="text" name="username" class="form-control" required placeholder="Nhập tên đăng nhập">
+                    </div>
+                    <div class="mb-3">
+                        <label class="text-secondary fw-bold mb-2">Password</label>
+                        <input type="password" name="password" class="form-control" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn-neon">Vào Tập Ngay</button>
+                </form>
+                <p class="text-center mt-4 text-secondary">
+                    Chưa có tài khoản? <a href="{% url 'register' %}" class="text-white fw-bold text-decoration-none">Đăng ký</a>
+                </p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

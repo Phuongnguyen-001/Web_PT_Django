@@ -1,0 +1,148 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<style>
+    body { background-color: #000000; color: white; }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 50px;
+        border-bottom: 1px solid #222;
+        padding-bottom: 30px;
+    }
+
+    .booking-label {
+        color: #888;
+        text-transform: uppercase;
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+        display: block;
+        border-left: 3px solid #ccff00;
+        padding-left: 15px;
+    }
+
+    /* Card Lịch tập Dark */
+    .booking-dark-item {
+        background-color: #111;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        border: 1px solid #222;
+        transition: 0.3s;
+    }
+
+    .booking-dark-item:hover {
+        border-color: #ccff00;
+        transform: translateX(10px);
+    }
+
+    /* Ô ngày tháng */
+    .date-neon {
+        background-color: #ccff00;
+        color: black;
+        padding: 10px 20px;
+        border-radius: 8px;
+        text-align: center;
+        margin-right: 20px;
+        font-weight: 800;
+        min-width: 90px;
+    }
+    .date-neon .day { font-size: 1.5rem; display: block; line-height: 1; }
+    .date-neon .time { font-size: 0.8rem; }
+
+    .info-side h4 { margin: 0; font-size: 1.1rem; font-weight: 700; color: white; }
+    .info-side span { color: #888; font-size: 0.9rem; }
+
+    /* Trạng thái */
+    .status-badge {
+        margin-left: auto;
+        padding: 5px 15px;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .status-upcoming { background: rgba(204, 255, 0, 0.2); color: #ccff00; border: 1px solid #ccff00; }
+    .status-past { background: #222; color: #555; }
+
+    /* Empty State */
+    .empty-box {
+        text-align: center;
+        padding: 60px;
+        border: 2px dashed #333;
+        border-radius: 20px;
+        color: #555;
+    }
+    .btn-empty {
+        margin-top: 20px;
+        padding: 10px 30px;
+        background: #ccff00;
+        color: black;
+        font-weight: bold;
+        border-radius: 50px;
+        text-decoration: none;
+        display: inline-block;
+    }
+</style>
+
+<div class="container" style="max-width: 900px;">
+    <div class="page-header">
+        <h2 style="font-weight: 900; text-transform: uppercase;">Lịch Trình <span style="color:#ccff00">Của Tôi</span></h2>
+    </div>
+
+    {% if upcoming %}
+        <span class="booking-label">Sắp diễn ra</span>
+        {% for item in upcoming %}
+        <div class="booking-dark-item">
+            <div class="date-neon">
+                <span class="day">{{ item.booking_time|date:"d/m" }}</span>
+                <span class="time">{{ item.booking_time|date:"H:i" }}</span>
+            </div>
+            
+            {% if item.pt.avatar %}
+                <img src="{{ item.pt.avatar.url }}" style="width: 50px; height: 50px; border-radius: 50%; margin-right: 15px; border: 2px solid #333;">
+            {% endif %}
+
+            <div class="info-side">
+                <h4>PT. {{ item.pt.full_name }}</h4>
+                <span><i class="bi bi-telephone"></i> {{ item.customer_phone_snapshot }}</span>
+            </div>
+
+            <div class="status-badge status-upcoming">Coming Soon</div>
+        </div>
+        {% endfor %}
+    
+    {% elif not past %}
+        <div class="empty-box">
+            <h3>Chưa có lịch tập nào</h3>
+            <a href="{% url 'pt_list' %}" class="btn-empty">ĐẶT LỊCH NGAY</a>
+        </div>
+    {% endif %}
+
+    {% if past %}
+        <div style="margin-top: 50px;"></div>
+        <span class="booking-label">Lịch sử</span>
+        {% for item in past %}
+        <div class="booking-dark-item" style="opacity: 0.6;">
+            <div class="date-neon" style="background: #222; color: #666;">
+                <span class="day">{{ item.booking_time|date:"d/m" }}</span>
+            </div>
+            
+            <div class="info-side">
+                <h4 style="color: #777;">PT. {{ item.pt.full_name }}</h4>
+                <span>Hoàn thành</span>
+            </div>
+
+            <div class="status-badge status-past">Done</div>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+</div>
+
+{% endblock %}

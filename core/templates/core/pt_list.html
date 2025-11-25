@@ -1,0 +1,167 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<style>
+    /* Cấu hình chung */
+    body { background-color: #000000; color: white; }
+
+    .page-header {
+        text-align: center;
+        padding: 50px 0;
+    }
+    
+    .page-title {
+        font-size: 3rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: white;
+    }
+    
+    .page-title span { color: #ccff00; } /* Xanh Neon */
+
+    /* Card PT Dark Mode */
+    .pt-card-dark {
+        background-color: #111111;
+        border: 1px solid #222;
+        border-radius: 0; /* Vuông vức nam tính */
+        overflow: hidden;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .pt-card-dark:hover {
+        border-color: #ccff00;
+        transform: translateY(-5px);
+        box-shadow: 0 0 20px rgba(204, 255, 0, 0.15);
+    }
+
+    .pt-img-wrapper {
+        height: 350px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .pt-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+        filter: grayscale(20%);
+    }
+
+    .pt-card-dark:hover .pt-img {
+        transform: scale(1.05);
+        filter: grayscale(0%);
+    }
+
+    .pt-info {
+        padding: 25px;
+        text-align: center;
+    }
+
+    .pt-name {
+        font-size: 1.5rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+        color: white;
+    }
+
+    .pt-bio {
+        color: #888;
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+        height: 40px;
+        overflow: hidden;
+    }
+
+    /* Nút đặt lịch Neon */
+    .btn-neon {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        background-color: #ccff00;
+        color: black;
+        font-weight: 800;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+
+    .btn-neon:hover {
+        background-color: white;
+        color: black;
+        letter-spacing: 1px;
+    }
+</style>
+
+<div class="container mb-4">
+    <form method="get" action="" class="search-form">
+        <div class="input-group">
+            <input type="text" name="q" class="form-control search-input" 
+                   placeholder="Tìm kiếm..." 
+                   value="{{ query|default:'' }}">
+            <button class="btn btn-search" type="submit">
+                <i class="fas fa-search"></i> Tìm
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    .search-input {
+        background-color: #111 !important;
+        border: 1px solid #333;
+        color: white !important;
+        height: 50px;
+        border-radius: 25px 0 0 25px !important;
+    }
+    .search-input:focus {
+        border-color: #ccff00;
+        box-shadow: none;
+    }
+    .btn-search {
+        background-color: #ccff00;
+        color: black;
+        font-weight: bold;
+        border-radius: 0 25px 25px 0 !important;
+        padding: 0 30px;
+        border: none;
+    }
+    .btn-search:hover {
+        background-color: white;
+    }
+</style>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Đội Ngũ <span>Huấn Luyện</span></h1>
+        <p class="text-secondary">Những chuyên gia hàng đầu sẵn sàng đồng hành cùng bạn</p>
+    </div>
+
+    <div class="row g-4">
+        {% for pt in pts %}
+        <div class="col-md-4">
+            <div class="pt-card-dark">
+                <div class="pt-img-wrapper">
+                    {% if pt.avatar %}
+                        <img src="{{ pt.avatar.url }}" alt="{{ pt.full_name }}" class="pt-img">
+                    {% else %}
+                        <img src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="pt-img">
+                    {% endif %}
+                </div>
+
+                <div class="pt-info">
+                    <h3 class="pt-name">{{ pt.full_name }}</h3>
+                    <p class="pt-bio">{{ pt.bio|default:"Chuyên gia thể hình chuyên nghiệp"|truncatewords:10 }}</p>
+                    <a href="{% url 'book_pt' pt.id %}" class="btn-neon">Đặt Lịch Ngay</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

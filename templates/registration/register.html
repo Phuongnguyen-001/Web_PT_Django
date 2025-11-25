@@ -1,0 +1,132 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<style>
+    /* Tận dụng lại CSS của trang Login bên trên, thêm vài cái riêng */
+    .auth-wrapper {
+        min-height: 90vh; /* Cao hơn xíu vì form dài */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #000;
+        padding: 40px 0;
+    }
+
+    .auth-card {
+        background-color: #111;
+        padding: 40px;
+        border-radius: 20px;
+        width: 100%;
+        max-width: 500px; /* Rộng hơn login xíu */
+        border: 1px solid #333;
+        box-shadow: 0 0 30px rgba(204, 255, 0, 0.05);
+    }
+
+    .auth-title {
+        color: white;
+        font-weight: 900;
+        text-transform: uppercase;
+        text-align: center;
+        margin-bottom: 30px;
+        letter-spacing: 1px;
+    }
+
+    /* Style cho các ô Input sinh ra bởi Django */
+    .django-field {
+        margin-bottom: 20px;
+    }
+    
+    .django-field label {
+        display: block;
+        color: #b0b0b0;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .django-field input {
+        width: 100%;
+        background-color: #222;
+        border: 1px solid #333;
+        color: white;
+        height: 50px;
+        border-radius: 10px;
+        padding-left: 15px;
+        outline: none;
+        transition: 0.3s;
+    }
+
+    .django-field input:focus {
+        border-color: #ccff00;
+        box-shadow: 0 0 0 4px rgba(204, 255, 0, 0.1);
+    }
+
+    /* Ẩn danh sách text hướng dẫn của Django (nếu nó vẫn lọt ra) */
+    .helptext, .help-block { display: none !important; }
+    
+    /* Style cho thông báo lỗi (nếu nhập sai) */
+    .errorlist {
+        color: #ff4d4d;
+        list-style: none;
+        padding: 0;
+        font-size: 0.85rem;
+        margin-top: 5px;
+    }
+
+    .btn-auth {
+        width: 100%;
+        height: 50px;
+        background-color: white; /* Đăng ký dùng nút trắng cho khác biệt xíu */
+        color: black;
+        font-weight: 800;
+        text-transform: uppercase;
+        border: none;
+        border-radius: 50px;
+        margin-top: 10px;
+        transition: 0.3s;
+    }
+
+    .btn-auth:hover {
+        background-color: #ccff00;
+        transform: scale(1.02);
+    }
+
+    .auth-footer {
+        text-align: center;
+        margin-top: 25px;
+        color: #777;
+    }
+    .auth-link { color: #ccff00; text-decoration: none; font-weight: 700; }
+</style>
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <h2 class="auth-title">Tạo Tài Khoản</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div class="django-field">
+                <label>{{ field.label }}</label>
+                
+                {{ field }}
+                
+                {% if field.errors %}
+                    <div class="text-danger small mt-1">
+                        {{ field.errors|striptags }}
+                    </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="btn-auth">Đăng Ký</button>
+        </form>
+
+        <div class="auth-footer">
+            Đã có tài khoản? <a href="{% url 'login' %}" class="auth-link">Đăng nhập</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

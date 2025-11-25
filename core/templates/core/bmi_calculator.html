@@ -1,0 +1,469 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&display=swap" rel="stylesheet">
+<script type="importmap">
+    { "imports": { "@google/generative-ai": "https://esm.run/@google/generative-ai", "openai": "https://esm.run/openai", "groq-sdk": "https://esm.run/groq-sdk", "marked": "https://esm.run/marked" } }
+</script>
+
+<style>
+    :root {
+        --bg-color: #0a0a0a;
+        --card-bg: #1c1c1c;
+        --text-primary: #ffffff;
+        --accent: #ccff00; /* Vàng Neon */
+    }
+
+    /* Sửa lại body một chút để không ảnh hưởng menu của Django */
+    .bmi-wrapper {
+        font-family: 'Segoe UI', sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        background-image: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
+        min-height: 100vh;
+        padding-top: 20px;
+    }
+
+    .bmi-container {
+        max-width: 1200px; margin: 0 auto; padding: 40px 20px;
+        display: flex; flex-direction: column; align-items: center;
+    }
+
+    .bmi-h1 {
+        font-family: 'Oswald', sans-serif; font-size: 4rem; text-transform: uppercase;
+        margin: 0; color: transparent; -webkit-text-stroke: 2px var(--accent);
+        letter-spacing: 5px; text-align: center; font-style: italic;
+    }
+    .bmi-h1 span { color: var(--text-primary); -webkit-text-stroke: 0; }
+
+    .subtitle {
+        color: #888; text-transform: uppercase; letter-spacing: 3px;
+        font-size: 0.9rem; margin-bottom: 40px; text-align: center;
+        border-bottom: 1px solid var(--accent); padding-bottom: 10px;
+    }
+
+    /* --- BẢNG ĐIỀU KHIỂN --- */
+    .bmi-control-panel {
+        background: var(--card-bg);
+        border: 1px solid #333; border-radius: 20px; padding: 30px;
+        width: 100%; max-width: 600px; margin-bottom: 30px;
+        box-shadow: 0 0 40px rgba(204, 255, 0, 0.05);
+    }
+
+    .control-row { margin-bottom: 20px; }
+    .control-label { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold; color: #ccc; }
+    .control-value { color: var(--accent); font-family: 'Oswald', sans-serif; font-size: 1.2rem; }
+
+    /* STYLE CHO GIỚI TÍNH */
+    .gender-wrapper {
+        display: flex; gap: 15px; justify-content: space-between;
+    }
+    .gender-option { flex: 1; cursor: pointer; }
+    .gender-option input { display: none; } /* Ẩn nút radio mặc định */
+    .gender-btn {
+        display: flex; align-items: center; justify-content: center;
+        padding: 12px; background: #111; border: 1px solid #333;
+        border-radius: 8px; color: #666; font-weight: bold; transition: 0.3s;
+        font-family: 'Oswald', sans-serif; letter-spacing: 1px;
+    }
+    /* Hiệu ứng khi chọn giới tính */
+    .gender-option input:checked + .gender-btn {
+        background: var(--accent); color: black; border-color: var(--accent);
+        box-shadow: 0 0 15px rgba(204, 255, 0, 0.3);
+    }
+
+    .input-wrapper {
+        display: flex; align-items: center; gap: 10px;
+        background: #111; padding: 5px; border-radius: 50px; border: 1px solid #333;
+    }
+
+    .btn-adj {
+        width: 40px; height: 40px; border-radius: 50%; border: none;
+        background: #333; color: white; font-size: 1.2rem; cursor: pointer;
+        transition: 0.2s; display: flex; align-items: center; justify-content: center;
+    }
+    .btn-adj:hover { background: var(--accent); color: black; }
+
+    input[type="range"] { flex: 1; -webkit-appearance: none; height: 6px; background: #333; border-radius: 5px; outline: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; background: var(--accent); border-radius: 50%; cursor: pointer; transition: 0.2s; }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); box-shadow: 0 0 10px var(--accent); }
+
+    .analyze-btn {
+        width: 100%; padding: 15px; background: var(--accent); color: black;
+        border: none; border-radius: 10px; font-family: 'Oswald', sans-serif;
+        font-size: 1.2rem; font-weight: bold; text-transform: uppercase;
+        cursor: pointer; transition: transform 0.2s; margin-top: 10px;
+    }
+    .analyze-btn:hover { transform: translateY(-3px); background: white; }
+
+    /* --- AI RESULT BOX --- */
+    .ai-result-box {
+        background: #111; border: 1px solid #444; border-radius: 15px;
+        padding: 25px; width: 100%; max-width: 800px; margin-bottom: 50px;
+        display: none; animation: slideDown 0.5s ease;
+    }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+    .ai-header {
+        font-family: 'Oswald', sans-serif; font-size: 1.5rem; color: var(--accent);
+        margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 10px;
+    }
+
+    .ai-content { font-size: 1rem; line-height: 1.6; color: #ddd; }
+    .ai-content strong { color: white; font-weight: bold; }
+    .ai-content h3 { color: var(--accent); margin-top: 25px; margin-bottom: 10px; font-family: 'Oswald', sans-serif; text-transform: uppercase; border-left: 3px solid var(--accent); padding-left: 10px; }
+    .ai-content ul { list-style-type: disc; padding-left: 20px; margin-bottom: 15px; }
+    .ai-content li { margin-bottom: 8px; color: #ccc; }
+
+    .ref-video-link {
+        margin-top: 20px; padding-top: 15px; border-top: 1px dashed #444;
+        color: var(--accent); font-weight: bold; font-size: 1.1rem; text-align: center;
+        text-transform: uppercase; animation: blink 2s infinite; cursor: pointer;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+    /* --- SECTIONS --- */
+    .section-container { width: 100%; transition: opacity 0.5s ease; }
+    .hidden-section { display: none !important; }
+
+    .section-header {
+        font-family: 'Oswald', sans-serif; font-size: 2rem; text-transform: uppercase;
+        color: var(--text-primary); margin: 30px 0; text-align: center;
+        display: flex; align-items: center; justify-content: center; gap: 15px;
+    }
+    .section-header::before, .section-header::after { content: ""; height: 2px; width: 50px; background-color: var(--accent); display: block; }
+
+    .carousel-wrapper { position: relative; width: 100%; margin-bottom: 40px; display: flex; justify-content: center; }
+    .video-list { display: flex; gap: 20px; overflow-x: auto; scroll-behavior: smooth; padding: 20px 5px; scrollbar-width: none; justify-content: flex-start; width: 100%; }
+    .video-list::-webkit-scrollbar { display: none; }
+    .video-card {
+        flex: 0 0 260px; background: var(--card-bg); overflow: hidden; cursor: pointer; transition: all 0.3s ease; position: relative;
+        clip-path: polygon(0 0, 100% 0, 100% 90%, 90% 100%, 0 100%); display: flex; flex-direction: column; border-bottom: 3px solid transparent;
+    }
+    .video-card:hover { transform: translateY(-10px); box-shadow: 0 10px 25px rgba(204, 255, 0, 0.15); border-bottom: 3px solid var(--accent); z-index: 2; }
+    .card-thumb { width: 100%; height: 146px; object-fit: cover; filter: grayscale(40%); transition: filter 0.3s; }
+    .video-card:hover .card-thumb { filter: grayscale(0%); }
+    .card-info { padding: 12px; flex-grow: 1; }
+    .card-title { font-size: 0.9rem; font-weight: 600; color: #ccc; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .video-card:hover .card-title { color: var(--accent); }
+    .nav-btn { position: absolute; top: 50%; transform: translateY(-50%); background: var(--accent); color: #000; border: none; font-size: 1.5rem; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; z-index: 5; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .nav-btn:hover { transform: translateY(-50%) scale(1.1); background: white; }
+    .btn-left { left: -20px; } .btn-right { right: -20px; }
+
+    /* Modal */
+    .bmi-modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(8px); }
+    .bmi-modal-content { background: #111; border: 2px solid var(--accent); border-radius: 20px; padding: 40px; width: 90%; max-width: 450px; text-align: center; box-shadow: 0 0 50px rgba(204, 255, 0, 0.2); }
+    .loading-spinner { width: 60px; height: 60px; border: 5px solid #333; border-top: 5px solid var(--accent); border-radius: 50%; margin: 0 auto 20px auto; animation: spin 1s linear infinite; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .bmi-value-big { font-family: 'Oswald', sans-serif; font-size: 4rem; color: white; line-height: 1; margin-bottom: 10px; }
+    .bmi-status-big { font-size: 1.5rem; font-weight: bold; color: var(--accent); text-transform: uppercase; margin-bottom: 30px; }
+    .action-btn { background: var(--accent); color: black; padding: 12px 25px; border-radius: 50px; font-weight: bold; font-size: 1.1rem; cursor: pointer; border: none; width: 100%; transition: 0.3s; }
+    .action-btn:hover { transform: scale(1.05); background: white; }
+
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 3000; justify-content: center; align-items: center; }
+    .modal-content { position: relative; width: 90%; max-width: 1000px; aspect-ratio: 16/9; background: #000; box-shadow: 0 0 40px rgba(204, 255, 0, 0.2); border: 1px solid #333; }
+    iframe { width: 100%; height: 100%; border: none; }
+    .close-btn { position: absolute; top: -40px; right: -10px; color: var(--accent); font-size: 40px; cursor: pointer; background: none; border: none; font-family: 'Oswald', sans-serif; line-height: 1; }
+</style>
+
+<div class="bmi-wrapper">
+    <div class="bmi-container">
+        <h1 class="bmi-h1">GYM <span>MODE</span></h1>
+        <div class="subtitle">Hệ thống tính toán & Tư vấn tập luyện</div>
+
+        <div class="bmi-control-panel">
+            <div class="control-row">
+                <div class="control-label"><span>Giới Tính</span></div>
+                <div class="gender-wrapper">
+                    <label class="gender-option">
+                        <input type="radio" name="gender" value="Nam" checked>
+                        <span class="gender-btn">NAM</span>
+                    </label>
+                    <label class="gender-option">
+                        <input type="radio" name="gender" value="Nữ">
+                        <span class="gender-btn">NỮ</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="control-row">
+                <div class="control-label">
+                    <span>Chiều Cao</span>
+                    <span class="control-value" id="val-height">170 cm</span>
+                </div>
+                <div class="input-wrapper">
+                    <button class="btn-adj" onclick="updateVal('height', -1)">-</button>
+                    <input type="range" id="range-height" min="100" max="220" value="170" oninput="syncVal('height')">
+                    <button class="btn-adj" onclick="updateVal('height', 1)">+</button>
+                </div>
+            </div>
+
+            <div class="control-row">
+                <div class="control-label">
+                    <span>Cân Nặng</span>
+                    <span class="control-value" id="val-weight">65 kg</span>
+                </div>
+                <div class="input-wrapper">
+                    <button class="btn-adj" onclick="updateVal('weight', -1)">-</button>
+                    <input type="range" id="range-weight" min="30" max="150" value="65" oninput="syncVal('weight')">
+                    <button class="btn-adj" onclick="updateVal('weight', 1)">+</button>
+                </div>
+            </div>
+
+            <button class="analyze-btn" onclick="processData()">BẮT ĐẦU PHÂN TÍCH</button>
+        </div>
+
+        <div class="ai-result-box" id="aiResultBox">
+            <div class="ai-header">
+                <span id="aiTitleText">CHẾ ĐỘ KHOA HỌC PHÙ HỢP</span>
+            </div>
+            <div class="ai-content" id="aiContent"></div>
+        </div>
+
+        <div id="section-gain" class="section-container hidden-section">
+            <h3 class="section-header" id="header-gain">🏋️ Video Tăng Cân Tham Khảo</h3>
+            <div class="carousel-wrapper">
+                <button class="nav-btn btn-left" onclick="scrollList('gain-list', -300)">&#10094;</button>
+                <div class="video-list" id="gain-list"></div>
+                <button class="nav-btn btn-right" onclick="scrollList('gain-list', 300)">&#10095;</button>
+            </div>
+        </div>
+
+        <div id="section-loss" class="section-container hidden-section">
+            <h3 class="section-header" id="header-loss">🏃 Video Giảm Cân Tham Khảo</h3>
+            <div class="carousel-wrapper">
+                <button class="nav-btn btn-left" onclick="scrollList('loss-list', -300)">&#10094;</button>
+                <div class="video-list" id="loss-list"></div>
+                <button class="nav-btn btn-right" onclick="scrollList('loss-list', 300)">&#10095;</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bmi-modal-overlay" id="bmiModal">
+    <div class="bmi-modal-content">
+        <div id="bmiLoading">
+            <div class="loading-spinner"></div>
+            <h3 style="color:#ccc;">ĐANG TÍNH TOÁN...</h3>
+        </div>
+        
+        <div id="bmiResultUI" style="display:none;">
+            <div style="color:#888; margin-bottom:10px;">CHỈ SỐ BMI CỦA BẠN</div>
+            <div class="bmi-value-big" id="popupBmiValue">0.0</div>
+            <div class="bmi-status-big" id="popupBmiStatus">...</div>
+            <button class="action-btn" id="btnGetAdvice">XEM HƯỚNG DẪN & LỘ TRÌNH ➤</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="videoModal" onclick="closeVideo()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <button class="close-btn" onclick="closeVideo()">&times;</button>
+        <iframe id="popupPlayer" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+</div>
+
+<script type="module">
+    import Groq from "groq-sdk";
+    import { marked } from "marked";
+
+    // --- CẤU HÌNH AI MỚI ---
+    const systemInstruction = `
+    Bạn là Chuyên gia Thể hình & Dinh dưỡng (PT). 
+    Nhiệm vụ: Đưa ra lời khuyên ngắn gọn dựa trên BMI và Giới tính.
+
+    QUY TẮC ĐỊNH DẠNG (QUAN TRỌNG):
+    1. Tuyệt đối KHÔNG kẻ bảng.
+    2. Sử dụng danh sách gạch đầu dòng (Bullet points).
+    3. Chia rõ các phần: Dinh Dưỡng, Lối Sống, Tập Luyện.
+    4. Sử dụng tiêu đề đậm (## hoặc ###).
+    5. Văn phong: Ngắn gọn, tạo động lực, phù hợp với giới tính (Nam thì mạnh mẽ, Nữ thì săn chắc/thon gọn).
+    `;
+
+    const GROQ_API_KEY = ""; 
+    const groq = new Groq({ apiKey: GROQ_API_KEY, dangerouslyAllowBrowser: true });
+
+    // Gán hàm vào window để script thường gọi được
+    window.askAI = async function(height, weight, bmi, status, targetId, gender) {
+        const aiBox = document.getElementById('aiResultBox');
+        const aiContent = document.getElementById('aiContent');
+        
+        aiBox.style.display = 'block';
+        aiContent.innerHTML = '<div style="text-align:center; color:#888;">Đang lên chế độ khoa học phù hợp...</div>';
+        
+        aiBox.scrollIntoView({ behavior: "smooth", block: "center" });
+
+        try {
+            let promptUser = `Tôi là ${gender}, cao ${height}cm, nặng ${weight}kg, BMI ${bmi} (${status}). Hãy liệt kê lời khuyên chi tiết cho tôi.`;
+            
+            if(status === "BÌNH THƯỜNG") {
+                promptUser += " Hãy khuyên tôi cách duy trì vóc dáng và săn chắc cơ thể.";
+            }
+
+            const completion = await groq.chat.completions.create({
+                messages: [
+                    { role: "system", content: systemInstruction },
+                    { role: "user", content: promptUser }
+                ],
+                model: "openai/gpt-oss-20b",
+            });
+
+            const resultText = completion.choices[0]?.message?.content || "Lỗi kết nối.";
+            aiContent.innerHTML = marked.parse(resultText);
+
+            // --- NÚT DẪN LINK ---
+            let adviceText = "";
+            if(targetId === 'gain') {
+                adviceText = "▼ VIDEO TĂNG CÂN THAM KHẢO ▼";
+            } else if (targetId === 'loss') {
+                adviceText = "▼ VIDEO GIẢM CÂN THAM KHẢO ▼";
+            } else {
+                adviceText = "▼ THAM KHẢO CÁC BÀI TẬP BÊN DƯỚI ▼";
+            }
+
+            const refLink = document.createElement('div');
+            refLink.className = 'ref-video-link';
+            refLink.innerText = adviceText;
+            refLink.onclick = function() {
+                let scrollId = (targetId === 'maintain') ? 'section-gain' : `section-${targetId}`;
+                document.getElementById(scrollId).scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+            aiContent.appendChild(refLink);
+
+        } catch (e) {
+            aiContent.innerHTML = '<span style="color:red">Lỗi kết nối AI.</span>';
+        }
+    }
+</script>
+
+<script>
+    // --- UI LOGIC ---
+    function syncVal(type) { document.getElementById(`val-${type}`).innerText = `${document.getElementById(`range-${type}`).value} ${type==='height'?'cm':'kg'}`; }
+    function updateVal(type, change) {
+        const el = document.getElementById(`range-${type}`);
+        let val = parseInt(el.value) + change;
+        if(val >= el.min && val <= el.max) { el.value = val; syncVal(type); }
+    }
+
+    // --- MAIN LOGIC ---
+    let currentAnalysis = {}; 
+
+    function processData() {
+        const h = parseInt(document.getElementById('range-height').value);
+        const w = parseInt(document.getElementById('range-weight').value);
+        // Lấy giới tính
+        const gender = document.querySelector('input[name="gender"]:checked').value;
+
+        const bmi = (w / ((h/100)**2)).toFixed(1);
+        
+        let status = "";
+        let targetId = ""; 
+        
+        if(bmi < 18.5) { 
+            status = "THIẾU CÂN"; 
+            targetId = "gain"; 
+        } else if(bmi > 25) { 
+            status = "THỪA CÂN"; 
+            targetId = "loss"; 
+        } else { 
+            status = "BÌNH THƯỜNG"; 
+            targetId = "maintain"; 
+        }
+
+        // Lưu data bao gồm cả gender
+        currentAnalysis = { h, w, bmi, status, targetId, gender };
+
+        // Reset view
+        document.getElementById('section-gain').classList.add('hidden-section');
+        document.getElementById('section-loss').classList.add('hidden-section');
+        document.getElementById('aiResultBox').style.display = 'none';
+
+        // Show Popup
+        const modal = document.getElementById('bmiModal');
+        const loading = document.getElementById('bmiLoading');
+        const resultUI = document.getElementById('bmiResultUI');
+
+        modal.style.display = 'flex';
+        loading.style.display = 'block';
+        resultUI.style.display = 'none';
+
+        setTimeout(() => {
+            loading.style.display = 'none';
+            resultUI.style.display = 'block';
+            document.getElementById('popupBmiValue').innerText = bmi;
+            document.getElementById('popupBmiStatus').innerText = status;
+            
+            document.getElementById('btnGetAdvice').onclick = function() {
+                applyFiltering();
+            };
+        }, 1500);
+    }
+
+    function applyFiltering() {
+        document.getElementById('bmiModal').style.display = 'none';
+
+        const target = currentAnalysis.targetId;
+        document.getElementById('aiTitleText').innerText = "CHẾ ĐỘ KHOA HỌC PHÙ HỢP";
+
+        const gainSec = document.getElementById('section-gain');
+        const lossSec = document.getElementById('section-loss');
+
+        if(target === 'gain') {
+            gainSec.classList.remove('hidden-section');
+            lossSec.classList.add('hidden-section');
+        } else if (target === 'loss') {
+            lossSec.classList.remove('hidden-section');
+            gainSec.classList.add('hidden-section');
+        } else {
+            gainSec.classList.remove('hidden-section');
+            lossSec.classList.remove('hidden-section');
+        }
+
+        if(window.askAI) {
+            // Truyền thêm gender vào hàm askAI
+            window.askAI(currentAnalysis.h, currentAnalysis.w, currentAnalysis.bmi, currentAnalysis.status, currentAnalysis.targetId, currentAnalysis.gender);
+        }
+    }
+
+    /* --- DATA & PLAYER --- */
+    const VIDEO_DATA = {
+        tangCan: [
+            { name: "4 Cách tăng cơ hiệu quả", link: "https://youtu.be/_cdJHg_hAqo" },
+            { name: "Cách để TĂNG CÂN, THOÁT GẦY", link: "https://www.youtube.com/watch?v=0EJAYbMZYb0" },
+            { name: "Cách TẬP GYM TĂNG CÂN 100% thành công", link: "https://www.youtube.com/watch?v=Ei45zKjUBno" },
+            { name: "9 Cách tăng sức mạnh phát triển cơ bắp", link: "https://www.youtube.com/watch?v=r5rYerhPSwM" },
+            { name: "HƯỚNG Dẫn Tập Gym TĂNG CÂN & TĂNG CƠ", link: "https://www.youtube.com/watch?v=AGK60VAIAe8" }
+        ],
+        giamCan: [
+            { name: "10 phút tập HIIT tại nhà đốt mỡ", link: "https://www.youtube.com/watch?v=2MZSjB1WLFg" },
+            { name: "Lịch tập gym giảm cân tối ưu hóa", link: "https://www.youtube.com/watch?v=GU5_SdDdc8o" },
+            { name: "6 Mẹo giảm mỡ bụng, giảm mỡ hông", link: "https://www.youtube.com/watch?v=YKwGUtSXk-w" },
+            { name: "Đi Bộ Đúng Cách Để Giảm Cân", link: "https://www.youtube.com/watch?v=FUdptNaxOXA" },
+            { name: "Bài tập giảm mỡ bụng hiệu quả", link: "https://www.youtube.com/watch?v=2DwAFa2yOyk" }
+        ]
+    };
+
+    function createCard(v) {
+        const id = v.link.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/)?.[2];
+        if(!id) return null;
+        const d = document.createElement('div');
+        d.className = 'video-card';
+        d.onclick = () => { document.getElementById('videoModal').style.display='flex'; document.getElementById('popupPlayer').src=`https://www.youtube.com/embed/${id}?autoplay=1`; };
+        d.innerHTML = `<img src="https://img.youtube.com/vi/${id}/hqdefault.jpg" class="card-thumb"><div class="card-info"><div class="card-title">${v.name}</div></div>`;
+        return d;
+    }
+
+    const gL = document.getElementById('gain-list');
+    const lL = document.getElementById('loss-list');
+    if (gL && lL) {
+        VIDEO_DATA.tangCan.forEach(v => { let c=createCard(v); if(c) gL.appendChild(c); });
+        VIDEO_DATA.giamCan.forEach(v => { let c=createCard(v); if(c) lL.appendChild(c); });
+    }
+
+    function scrollList(id, val) { document.getElementById(id).scrollBy({left:val, behavior:'smooth'}); }
+    function closeVideo() { document.getElementById('videoModal').style.display='none'; document.getElementById('popupPlayer').src=''; }
+    document.addEventListener('keydown', e => { if(e.key==="Escape") closeVideo(); });
+</script>
+
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="container text-center py-5" style="min-height: 60vh; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+    <div style="width: 100px; height: 100px; background: #ccff00; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 30px;">
+        <i class="bi bi-check-lg text-black" style="font-size: 4rem;"></i>
+    </div>
+    <h1 class="text-white fw-bold text-uppercase mb-3">Đặt Hàng Thành Công!</h1>
+    <p class="text-secondary fs-5 mb-5">Cảm ơn bạn đã tin tưởng WEBPT. Chúng tôi sẽ liên hệ để giao hàng sớm nhất.</p>
+    
+    <div>
+        <a href="{% url 'home' %}" class="btn btn-outline-light px-4 rounded-pill me-3">Về trang chủ</a>
+        <a href="{% url 'product_list' %}" class="btn btn-light px-4 rounded-pill fw-bold" style="background: #ccff00; border: none;">Mua tiếp</a>
+    </div>
+</div>
+{% endblock %}

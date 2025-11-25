@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Web PT</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-4">
+    <nav class="mb-4">
+
+        
+        {% if user.is_authenticated %}
+            <!-- Sửa lỗi đăng xuất 405 -->
+            <span class="me-2">Chào, {{ user.username }}</span>
+            <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Đăng xuất</button>
+            </form>
+            <!-- Kết thúc sửa -->
+
+        {% else %}
+            <a href="{% url 'login' %}" class="btn btn-primary">Đăng nhập</a>
+        {% endif %}
+    </nav>
+    
+    <!-- HIỂN THỊ THÔNG BÁO (messages) -->
+    {% if messages %}
+        {% for msg in messages %}
+            <div class="alert alert-info">{{ msg }}</div>
+        {% endfor %}
+    {% endif %} 
+
+    {% block content %}{% endblock %}
+</body>
+</html>

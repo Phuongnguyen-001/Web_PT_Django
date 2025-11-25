@@ -1,0 +1,352 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+<script type="importmap">
+    {
+      "imports": {
+        "@google/generative-ai": "https://esm.run/@google/generative-ai",
+        "openai": "https://esm.run/openai",
+        "groq-sdk": "https://esm.run/groq-sdk",
+        "marked": "https://esm.run/marked"
+      }
+    }
+</script>
+
+<style>
+    /* --- Biến màu Dark Mode --- */
+    :root {
+        --page-bg: #000000;
+        --chat-container-bg: #111111; /* Nền khung chat */
+        --border-color: #333333;
+        
+        --user-msg-bg: #ccff00;      /* Màu Neon cho User */
+        --user-text: #000000;        /* Chữ đen trên nền Neon */
+        
+        --ai-msg-bg: #222222;        /* Màu xám cho AI */
+        --text-primary: #ffffff;     /* Chữ trắng */
+        --text-secondary: #b0b0b0;
+    }
+
+    /* Cấu hình chung */
+    body {
+        background-color: var(--page-bg);
+        color: var(--text-primary);
+    }
+
+    /* Bao quanh khung chat */
+    .chat-wrapper {
+        height: 85vh; /* Chiều cao cố định */
+        margin-top: 20px;
+        margin-bottom: 40px;
+        display: flex;
+        justify-content: center;
+    }
+
+    /* --- Chat Container --- */
+    .chat-container {
+        width: 100%;
+        max-width: 900px; /* Giới hạn chiều rộng để không tràn */
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--chat-container-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        box-shadow: 0 0 30px rgba(204, 255, 0, 0.05); /* Bóng neon nhẹ */
+        overflow: hidden;
+    }
+
+    /* --- Khu vực hiển thị tin nhắn --- */
+    .chat-container .chat {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto; /* Cho phép cuộn dọc */
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        
+        /* Tùy chỉnh thanh cuộn cho đẹp */
+        scrollbar-width: thin;
+        scrollbar-color: #333 #111;
+    }
+
+    /* Tin nhắn của Model (AI) */
+    .chat-container .chat div.model {
+        align-self: flex-start;
+        max-width: 85%;
+    }
+
+    .chat-container .chat div.model div {
+        background-color: var(--ai-msg-bg);
+        color: var(--text-primary);
+        border: 1px solid #333;
+        border-radius: 16px 16px 16px 0; /* Bo góc kiểu chat */
+        padding: 15px 20px;
+        font-size: 1rem;
+        line-height: 1.6;
+        
+        /* QUAN TRỌNG: Fix lỗi tràn text */
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+    /* Tin nhắn của Người dùng */
+    .chat-container .chat div.user {
+        align-self: flex-end;
+        max-width: 85%;
+    }
+
+    .chat-container .chat div.user p {
+        background-color: var(--user-msg-bg);
+        color: var(--user-text);
+        border-radius: 16px 16px 0 16px;
+        padding: 12px 20px;
+        font-size: 1rem;
+        line-height: 1.5;
+        font-weight: 600;
+        margin: 0;
+        
+        /* Fix lỗi tràn text */
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+    /* --- Khu vực nhập liệu --- */
+    .chat-container .input-area {
+        min-height: 80px;
+        display: flex;
+        align-items: center;
+        padding: 15px 20px;
+        border-top: 1px solid var(--border-color);
+        background-color: #0a0a0a;
+    }
+
+    .chat-container .input-area input {
+        height: 50px;
+        flex: 1;
+        background-color: #1a1a1a;
+        border: 1px solid #333;
+        color: white;
+        border-radius: 25px;
+        padding-left: 20px;
+        font-size: 1rem;
+        font-family: "Montserrat", sans-serif;
+        outline: none;
+        transition: 0.3s;
+    }
+
+    .chat-container .input-area input:focus {
+        border-color: var(--user-msg-bg);
+        box-shadow: 0 0 10px rgba(204, 255, 0, 0.1);
+    }
+
+    .chat-container .input-area button {
+        height: 50px;
+        width: 50px;
+        border-radius: 50%;
+        border: none;
+        margin-left: 15px;
+        background-color: var(--user-msg-bg);
+        color: black;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .chat-container .input-area button:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 15px rgba(204, 255, 0, 0.4);
+    }
+
+    /* --- Markdown Styling (Làm đẹp nội dung AI trả lời) --- */
+    .chat-container .chat div.model strong { color: var(--user-msg-bg); font-weight: 700; }
+    .chat-container .chat div.model ul { padding-left: 20px; margin: 10px 0; }
+    .chat-container .chat div.model li { margin-bottom: 5px; }
+    .chat-container .chat div.model h3 { color: var(--user-msg-bg); font-size: 1.1rem; margin-top: 15px; text-transform: uppercase; font-weight: 800; }
+
+    /* --- Loader --- */
+    .loader {
+        width: 40px; opacity: 0.6; aspect-ratio: 4;
+        background: radial-gradient(circle closest-side, var(--user-msg-bg) 90%, #0000) 0/calc(100%/3) 100% space;
+        clip-path: inset(0 100% 0 0);
+        animation: l1 1.5s steps(4) infinite; align-self: flex-start; margin: 10px 0;
+    }
+    @keyframes l1 { to { clip-path: inset(0 -34% 0 0) } }
+
+    /* --- Gợi ý câu hỏi (Chips) --- */
+    .suggestion-container {
+        align-self: flex-start; max-width: 100%; margin: 15px 0;
+        display: flex; flex-wrap: wrap; gap: 10px;
+    }
+    .suggestion-chip {
+        padding: 8px 16px; font-size: 0.9rem; font-weight: 600;
+        border: 1px solid #333; border-radius: 20px;
+        cursor: pointer; transition: all 0.2s; 
+        background-color: #1a1a1a; color: #ccc;
+    }
+    .suggestion-chip:hover { 
+        background-color: var(--user-msg-bg); 
+        color: black; 
+        border-color: var(--user-msg-bg); 
+    }
+</style>
+
+<div class="container chat-wrapper">
+    <div class="chat-container">
+        <div class="chat">
+            <div class="model">
+                <div>Xin chào! Tôi là <strong>Trợ lý sức khỏe AI</strong>. Bạn cần tư vấn về chế độ tập luyện hay dinh dưỡng hôm nay?</div>
+            </div>
+        </div>
+        
+        <div class="input-area">
+            <input placeholder="Hỏi tôi về thực đơn giảm cân, lịch tập gym..." type="text">
+            <button aria-label="Gửi tin nhắn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import Groq from "groq-sdk";
+    import { marked } from "marked";
+
+    marked.use({ breaks: true });
+
+    // --- CẤU HÌNH AI ---
+    const systemInstruction = `
+    Bạn là một Trợ lý AI chuyên về tư vấn sức khỏe và thể hình (Gym/Fitness).
+    
+    QUY TẮC:
+    1. CHỈ trả lời các câu hỏi về sức khỏe, dinh dưỡng, tập luyện.
+    2. Nếu hỏi chủ đề khác: Trả lời "Xin lỗi, tôi chỉ chuyên về tư vấn sức khỏe và thể hình."
+    3. Trình bày đẹp: Dùng gạch đầu dòng, in đậm các ý chính.
+    4. Cuối câu trả lời luôn gợi ý: "Bạn có thể đặt lịch với PT để được hướng dẫn chi tiết hơn."
+    `;
+
+    const GROQ_API_KEY = ""; 
+
+    const groq = new Groq({
+        apiKey: GROQ_API_KEY,
+        dangerouslyAllowBrowser: true 
+    });
+
+    let messages = { history: [] }
+
+    const chatContainer = document.querySelector(".chat-container");
+    const chatArea = chatContainer.querySelector(".chat");
+    const inputField = chatContainer.querySelector(".input-area input");
+    const sendButton = chatContainer.querySelector(".input-area button");
+
+    // --- GỢI Ý CÂU HỎI ---
+    const sampleQuestions = [
+        "Làm sao để giảm mỡ bụng nhanh?",
+        "Thực đơn tăng cơ cho người gầy?",
+        "Nên tập Cardio hay Gym trước?",
+        "Uống Whey khi nào là tốt nhất?"
+    ];
+
+    function displayInitialSuggestions() {
+        const suggestionBox = document.createElement('div');
+        suggestionBox.className = 'suggestion-container';
+        suggestionBox.id = 'initial-suggestions';
+
+        sampleQuestions.forEach(question => {
+            const chip = document.createElement('div');
+            chip.className = 'suggestion-chip';
+            chip.textContent = question;
+            chip.addEventListener('click', () => {
+                inputField.value = question;
+                sendMessage();
+            });
+            suggestionBox.appendChild(chip);
+        });
+
+        chatArea.appendChild(suggestionBox);
+        chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function removeInitialSuggestions() {
+        const suggestions = document.getElementById('initial-suggestions');
+        if (suggestions) suggestions.remove();
+    }
+
+    async function sendMessage() {
+        removeInitialSuggestions();
+        const userMessage = inputField.value;
+        
+        if (userMessage.length) {
+            try {
+                inputField.value = "";
+                // User Message HTML
+                chatArea.insertAdjacentHTML("beforeend",`<div class="user"><p>${userMessage}</p></div>`);
+                chatArea.scrollTop = chatArea.scrollHeight;
+                
+                // Loader
+                chatArea.insertAdjacentHTML("beforeend",`<div class="loader"></div>`);
+                chatArea.scrollTop = chatArea.scrollHeight;
+
+                const messagesToSend = [{ role: "system", content: systemInstruction }];
+                messages.history.forEach(msg => {
+                    messagesToSend.push({
+                        role: msg.role === 'model' ? 'assistant' : 'user',
+                        content: msg.parts[0].text 
+                    });
+                });
+                messagesToSend.push({ role: "user", content: userMessage });
+
+                const stream = await groq.chat.completions.create({
+                    model: "openai/gpt-oss-20b", 
+                    messages: messagesToSend,
+                    stream: true,
+                });
+
+                // Model Message HTML
+                chatArea.insertAdjacentHTML("beforeend",`<div class="model"><div></div></div>`);
+                
+                let modelMessages = chatArea.querySelectorAll("div.model");
+                let divElement = modelMessages[modelMessages.length - 1].querySelector("div");
+                let fullResponse = ""; 
+
+                for await (const chunk of stream) {
+                  const chunkText = chunk.choices[0]?.delta?.content || "";
+                  fullResponse += chunkText; 
+                  divElement.innerHTML = await marked.parse(fullResponse);
+                  chatArea.scrollTop = chatArea.scrollHeight;
+                }
+
+                messages.history.push({ role: "user", parts: [{ text: userMessage }] });
+                messages.history.push({ role: "model", parts: [{ text: fullResponse }] });
+
+            } catch (error) {
+                console.error(error);
+                chatArea.insertAdjacentHTML("beforeend",`<div class="model"><div><span style="color:#ff4d4d">Lỗi kết nối. Vui lòng thử lại sau.</span></div></div>`);
+            }
+
+            const loader = chatArea.querySelector(".loader");
+            if (loader) loader.remove();
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+    }
+
+    sendButton.addEventListener("click", sendMessage);
+    inputField.addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            sendMessage();
+        }
+    });
+
+    displayInitialSuggestions();
+</script>
+
+{% endblock %}
